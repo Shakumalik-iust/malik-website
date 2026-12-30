@@ -1,0 +1,5 @@
+Model Lab uses Equation Forge 0.5.0 and Pyodide 0.27.7.
+Pyodide source: https://github.com/pyodide/pyodide/tree/0.27.7
+License: runtime/PYODIDE_LICENSE.txt
+CPython license: runtime/PYTHON_LICENSE.txt
+Pinned runtime source URLs and SHA-256 hashes: runtime/manifest.json
