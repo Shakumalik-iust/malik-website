@@ -299,3 +299,16 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::af
 #modelLabPage{width:100%;background:#f4f8fb}#modelLabPage[hidden]{display:none}#modelLabFrame{display:block;width:100%;min-height:1700px;border:0} @media(max-width:900px){#modelLabFrame{min-height:2300px}}
 
 .portrait img{object-position:50% 0%}
+
+/* Scholar profiles */
+.profilegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.profilecard{display:flex;align-items:center;gap:17px;background:white;border:1px solid var(--edge);border-radius:13px;padding:21px 23px;transition:transform .22s,box-shadow .22s,border-color .22s}
+.profilecard:hover{transform:translateY(-3px);border-color:#9ccacc;box-shadow:0 10px 28px #16445718}
+.pbadge{width:50px;height:50px;border-radius:12px;display:grid;place-items:center;flex:none}
+.pbadge i[data-icon] svg{width:1.6em;height:1.6em}
+.pbody{flex:1;min-width:0}
+.profilecard h3{font:600 1.14rem/1.3 DM,Arial,sans-serif;letter-spacing:-.02em}
+.profilecard p{color:var(--copy);font-size:.95rem;line-height:1.5;margin-top:3px}
+.pid{display:block;font-size:.84rem;color:var(--grey);margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.profilecard>i[data-icon]:last-child{color:var(--teal)}
+@media(max-width:760px){.profilegrid{grid-template-columns:1fr}.profilecard{padding:18px}.pbadge{width:44px;height:44px}}

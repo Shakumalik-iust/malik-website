@@ -8,7 +8,9 @@ const paths={
  play:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M10 8l6 4-6 4z',next:'M9 5l7 7-7 7',prev:'M15 5l-7 7 7 7',
  layers:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
  lab:'M8 3h8 M10 3v6L3.5 19q-1 2 1.5 2h14q2.5 0 1.5-2L14 9V3 M7 14h10',print:'M6 8V3h12v5 M6 17H2V9h20v8h-4 M6 14h12v7H6z M18 11h1',
- list:'M4 5h.1M4 12h.1M4 19h.1M9 5h12M9 12h12M9 19h12'
+ list:'M4 5h.1M4 12h.1M4 19h.1M9 5h12M9 12h12M9 19h12',
+ person:'M15.1 8.4a3.1 3.1 0 1 1-6.2 0 3.1 3.1 0 1 1 6.2 0 M5.5 20.4c1-3.5 3.4-5.2 6.5-5.2s5.5 1.7 6.5 5.2',
+ doc:'M6.5 2.5h8l4.5 4.5v14.5h-12.5z M14.5 2.5v4.5h4.5 M9.5 12.5h6 M9.5 16h6'
 }
 function ico(name){return '<i data-icon="'+name+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[name]+'"/></svg></i>'}
 qa('i[data-icon]').forEach(x=>x.outerHTML=ico(x.dataset.icon))
@@ -298,6 +300,13 @@ q('#cards').innerHTML=courses.map((c,i)=>`<a class="coursecard card${i+1}" href=
 q('#fields').innerHTML=rnames.map((n,i)=>`<a class="field" href="#research/${i+1}"><div><canvas aria-hidden="true"></canvas></div><div><h3>${n}</h3><p>${rdesc[i]}</p></div></a>`).join('')
 q('#projectlist').innerHTML=[3,0,1,2].map(i=>`<a class="project" href="#projects/${i+1}"><span>${i===2?'Planned':'Ongoing'}</span><h3>${extra[4+i].title}</h3>${ico('next')}</a>`).join('')
 q('#papers').innerHTML=model.pubs.join('')
+const scholarProfiles=[
+ {name:'Google Scholar',desc:'All publications with citation counts and h-index',url:'https://scholar.google.co.in/citations?user=-jbB60EAAAAJ&hl=en',id:'user -jbB60EAAAAJ',icon:'cap',fg:'#1a5fb4',bg:'#e7f0fb'},
+ {name:'ORCID',desc:'Persistent digital identifier for researchers',url:'https://orcid.org/0000-0003-2726-0614',id:'0000-0003-2726-0614',icon:'person',fg:'#4c8b0f',bg:'#eef6e3'},
+ {name:'Web of Science',desc:'Author record and citation metrics',url:'https://www.webofscience.com/wos/author/record/ABI-3510-2020',id:'ResearcherID ABI-3510-2020',icon:'doc',fg:'#b95e25',bg:'#fff1e6'},
+ {name:'Scopus',desc:'Author profile with documents and citation metrics',url:'https://www.scopus.com/authid/detail.uri?authorId=57212573077',id:'Author ID 57212573077',icon:'layers',fg:'#6754b5',bg:'#f0eefb'}
+]
+q('#profilelist').innerHTML=scholarProfiles.map(p=>`<a class="profilecard" href="${p.url}" target="_blank" rel="noopener"><span class="pbadge" style="color:${p.fg};background:${p.bg}">${ico(p.icon)}</span><div class="pbody"><h3>${p.name}</h3><p>${p.desc}</p><span class="pid">${p.id}</span></div>${ico('next')}</a>`).join('')
 paintArt()
 const details=q('#details'), home=q('#home'), menu=q('#menu'), finder=q('#lookup'), query=q('#query')
 let cleanup=null
@@ -398,7 +407,7 @@ function route(){
 
  const ci=ids.indexOf(id)
  if(section==='content'){q('main').focus();return}
- if(!(section==='course'&&ci>=0)&&!(['research','projects'].includes(section)&&id&&/^[1-4]$/.test(id)))return showHome(['profile','courses','research','projects','publications'].includes(section)?section:'profile')
+ if(!(section==='course'&&ci>=0)&&!(['research','projects'].includes(section)&&id&&/^[1-4]$/.test(id)))return showHome(['profile','courses','research','projects','publications','profiles'].includes(section)?section:'profile')
  home.hidden=true;details.hidden=false
  current(section==='course'?'courses':section)
  if(section==='course')renderCourse(ci,part,lec)
@@ -419,7 +428,9 @@ courses.forEach((c,i)=>{
  lookup.push({name:labs[i].title,label:c.title+' · Interactive lab',url:courseurl(i,'lab'),key:a+' lab '+labs[i].title,level:1})
  for(const t of topics(i))lookup.push({name:t.name,label:c.title+' · Unit '+roman[t.unit],url:courseurl(i,t.id),key:a+' '+t.name+' '+c.units[t.unit].title,level:2})
  c.lectures.forEach((l,j)=>lookup.push({name:l.name,label:c.title+' · Video lecture',url:courseurl(i,'lectures/'+j),key:a+' '+l.name+' '+strip(l.info.split('</p>')[0]),level:3}))
+
 })
+scholarProfiles.forEach(p=>lookup.push({name:p.name,label:'Scholar profile · opens externally',url:p.url,key:'scholar profile research profile '+p.name+' '+p.id+' publications citations metrics',level:0}))
 function fillHits(){
  const a=query.value.trim()
  const hits=lookup.filter(x=>a?match(x.key,a):x.level<=1).sort((x,y)=>x.level-y.level)
@@ -447,6 +458,7 @@ async function copyCode(btn,s){
 document.addEventListener('click',e=>{
  const a=e.target.closest('a'),btn=e.target.closest('button')
  if(!e.target.closest('.navrow'))closeMenu()
+ if(a&&finder.open&&!a.getAttribute('href')?.startsWith('#'))finder.close()
  if(a&&a.getAttribute('href')?.startsWith('#')){
   if(e.ctrlKey||e.metaKey||e.shiftKey)return
   e.preventDefault();if(finder.open)finder.close()
